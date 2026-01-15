@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnWithBenji - Master Crypto Trading</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #ffffff;
+        }
+
+        /* Loading Bar */
+        .loading-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #1a1a1a;
+            z-index: 1000;
+            animation: fadeOut 0.5s ease-out 4s forwards;
+        }
+
+        .loading-logo {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 3rem;
+            letter-spacing: -1px;
+        }
+
+        .loading-bar-container {
+            width: 400px;
+            height: 4px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #666 0%, #999 50%, #666 100%);
+            background-size: 200% 100%;
+            border-radius: 10px;
+            animation: loadBar 4s ease-out forwards, shimmer 1.5s ease-in-out infinite;
+            width: 0%;
+        }
+
+        @keyframes loadBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .loading-text {
+            margin-top: 1.5rem;
+            color: #999;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        .built-by {
+            position: absolute;
+            bottom: 6rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #6fb583;
+            font-size: 0.8rem;
+            text-shadow: 0 0 10px rgba(111, 181, 131, 0.5);
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        /* Crypto Icons floating */
+        .crypto-icon {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.08;
+            animation: floatSpin 10s ease-in-out infinite;
+            z-index: 2;
+            color: #666;
+        }
+
+        @keyframes floatSpin {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% { 
+                transform: translateY(-40px) rotate(180deg);
+            }
+        }
+
+        /* Money Rain Animation */
+        .money-rain {
+            position: fixed;
+            top: -50px;
+            font-size: 2rem;
+            opacity: 0;
+            z-index: 5;
+            animation: rain 4s linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes rain {
+            0% {
+                opacity: 0;
+                transform: translateY(-50px) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 4.2s forwards;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #999;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        /* Pricing Modal */
+        .pricing-details {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+
+        .pricing-details.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .pricing-content {
+            background: #1a1a1a;
+            padding: 2rem 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 950px;
+            width: 90%;
+            position: relative;
+            animation: slideIn 0.4s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-header h2 {
+            color: #ffffff;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .pricing-header p {
+            color: #999;
+            font-size: 1rem;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .pricing-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .pricing-card.best-value {
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.15),
+                        0 0 60px rgba(255, 255, 255, 0.08);
+        }
+
+        .best-value-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffffff;
+            color: #1a1a1a;
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .pricing-card h3 {
+            color: #ffffff;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .pricing-card .price {
+            font-size: 2.5rem;
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .pricing-card .period {
+            color: #999;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 1.5rem 0;
+        }
+
+        .pricing-card ul li {
+            color: #ccc;
+            font-size: 0.95rem;
+            padding: 0.6rem 0;
+            padding-left: 1.8rem;
+            position: relative;
+        }
+
+        .pricing-card ul li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .pricing-card .cta-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: #ffffff;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .pricing-card .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 968px) {
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Instagram Icon */
+        .instagram-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .instagram-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .instagram-link svg {
+            width: 20px;
+            height: 20px;
+            fill: #999;
+            transition: fill 0.3s;
+        }
+
+        .instagram-link:hover svg {
+            fill: #ffffff;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            color: #999;
+            font-weight: 500;
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 4rem;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: -2px;
+        }
+
+        .highlight {
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5),
+                         0 0 40px rgba(0, 212, 255, 0.3);
+            transition: text-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .highlight:hover {
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.8),
+                         0 0 60px rgba(0, 212, 255, 0.6),
+                         0 0 90px rgba(0, 212, 255, 0.4);
+        }
+
+        .highlight-yellow {
+            color: #ffed00;
+            text-shadow: 0 0 20px rgba(255, 237, 0, 0.5),
+                         0 0 40px rgba(255, 237, 0, 0.3);
+            transition: text-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .highlight-yellow:hover {
+            text-shadow: 0 0 30px rgba(255, 237, 0, 0.8),
+                         0 0 60px rgba(255, 237, 0, 0.6),
+                         0 0 90px rgba(255, 237, 0, 0.4);
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: #999;
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        .hero-cta {
+            margin-top: 3rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 1.2rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-mentorship {
+            background: #ffffff;
+            color: #1a1a1a;
+            box-shadow: 0 8px 30px rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-mentorship:hover {
+            box-shadow: 0 12px 40px rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-group {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-group:hover {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .price-tag {
+            font-size: 0.85rem;
+            margin-top: 0.8rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Illustration Section */
+        .illustration-section {
+            position: relative;
+            max-width: 1400px;
+            margin: 4rem auto 0;
+            padding: 2rem;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: visible;
+        }
+
+        /* Chart visualization */
+        .chart-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 300px;
+        }
+
+        .chart-line {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Floating elements */
+        .stat-card {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-card.stat1 h3 {
+            color: #ffed00;
+            text-shadow: 0 0 15px rgba(255, 237, 0, 0.5);
+        }
+
+        .stat-card.stat2 h3 {
+            color: #00ff88;
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .stat-card.stat3 h3 {
+            color: #00ff88;
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .stat-card p {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .stat1 {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .stat2 {
+            top: 15%;
+            right: 8%;
+            animation-delay: 1s;
+        }
+
+        .stat3 {
+            bottom: 15%;
+            left: 10%;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 3rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            color: #666;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #999;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: #ffffff;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group input::placeholder {
+            color: #666;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            letter-spacing: 0.3px;
+        }
+
+        .submit-mentorship {
+            background: #4a7c59;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .submit-mentorship:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(74, 124, 89, 0.3);
+        }
+
+        .submit-mentorship:active {
+            background: #6fb583;
+            box-shadow: 0 0 20px rgba(111, 181, 131, 0.4),
+                        0 0 40px rgba(111, 181, 131, 0.2);
+        }
+
+        .submit-group {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .submit-group:hover {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .modal-title {
+            color: #ffffff;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .modal-subtitle {
+            color: #999;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 { 
+                font-size: 2.5rem;
+                letter-spacing: -1px;
+            }
+            nav { 
+                padding: 1.5rem 2rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                gap: 1.5rem;
+                font-size: 0.9rem;
+            }
+            .hero {
+                padding: 2rem 1rem;
+            }
+            .tagline {
+                font-size: 1.1rem;
+            }
+            .cta-section {
+                padding: 2rem 1.5rem;
+            }
+            .cta-buttons {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .btn {
+                width: 100%;
+                padding: 1rem 2rem;
+            }
+            .chart-container { 
+                width: 90%;
+                height: 200px;
+            }
+            .stat-card { 
+                padding: 1rem;
+                font-size: 0.85rem;
+            }
+            .stat-card h3 {
+                font-size: 1.5rem;
+            }
+            .scene {
+                height: 350px;
+            }
+            .illustration-section {
+                min-height: 350px;
+                padding: 1rem;
+            }
+            .modal-content {
+                padding: 2rem 1.5rem;
+                width: 95%;
+            }
+            .modal-title {
+                font-size: 1.5rem;
+            }
+            .loading-logo {
+                font-size: 2rem;
+            }
+            .loading-bar-container {
+                width: 90%;
+            }
+            .crypto-icon {
+                font-size: 1.5rem;
+            }
+            .badge {
+                font-size: 0.75rem;
+                padding: 0.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Crypto Icons -->
+    <div class="crypto-icon" style="top: 15%; left: 8%;">₿</div>
+    <div class="crypto-icon" style="top: 25%; right: 12%; animation-delay: 2s;">Ξ</div>
+    <div class="crypto-icon" style="top: 70%; left: 5%; animation-delay: 4s;">₿</div>
+    <div class="crypto-icon" style="bottom: 20%; right: 10%; animation-delay: 3s;">Ξ</div>
+    <div class="crypto-icon" style="top: 50%; right: 8%; animation-delay: 1s;">₿</div>
+
+    <!-- Loading Bar Animation -->
+    <div class="loading-container">
+        <div class="loading-logo">
+            LearnWithSosa
+        </div>
+        <div class="loading-bar-container">
+            <div class="loading-bar"></div>
+        </div>
+        <div class="loading-text">Loading your crypto education journey...</div>
+        <div class="built-by">Built by: Sada Sy</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav>
+            <div class="logo">LearnWithSosa</div>
+            <div class="nav-links">
+                <a href="https://www.instagram.com/s/aGlnaGxpZ2h0OjE4MDM3MTEzOTUwNTg3NzU4?story_media_id=3545041793477617089&igsh=djBlM24yajlld3Np" target="_blank">Testimonials</a>
+                <a href="#about" onclick="event.preventDefault(); openPricingModal();">About</a>
+                <a href="https://www.instagram.com/sosa.dg/" target="_blank" class="instagram-link" aria-label="Follow us on Instagram">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                </a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="badge">Level Up Your Knowledge</div>
+            <h1>Master <span class="highlight">Crypto</span> <span class="highlight-yellow">Trading</span><br>From the Ground Up</h1>
+            <p class="tagline">Start your crypto journey with clear, beginner-friendly education</p>
+            
+            <div style="margin-top: 2rem; text-align: center;">
+                <a href="#info" style="color: #00ff88; text-decoration: none; font-weight: 600; font-size: 1.1rem; text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);">
+                    $150/Lifetime Access
+                </a>
+            </div>
+            
+            <!-- CTA Buttons -->
+            <div class="hero-cta">
+                <section class="cta-section">
+                    <h2 style="color: #ffffff; margin-bottom: 0.8rem; font-size: 1.8rem; font-weight: 700;">Start Your Journey Today</h2>
+                    <p style="color: #999; font-size: 1rem; margin-bottom: 1.5rem;">Choose the path that's right for you</p>
+                    
+                    <div class="cta-buttons">
+                        <div>
+                            <button class="btn btn-mentorship" onclick="openModal('mentorship')">
+                                <span style="position: relative; z-index: 1;">1-on-1 Mentorship</span>
+                            </button>
+                            <div class="price-tag">Personalized Guidance</div>
+                        </div>
+                        
+                        <div>
+                            <button class="btn btn-group" onclick="openModal('group')">
+                                <span style="position: relative; z-index: 1;">Trading Bot Waitlist</span>
+                            </button>
+                            <div class="price-tag">$50/month</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <div class="illustration-section">
+            <div class="scene">
+                <!-- Stat Cards -->
+                <div class="stat-card stat1">
+                    <h3>125+</h3>
+                    <p>Active Students</p>
+                </div>
+                <div class="stat-card stat2">
+                    <h3>95%</h3>
+                    <p>Success Rate</p>
+                </div>
+                <div class="stat-card stat3">
+                    <h3>$225K+</h3>
+                    <p>Student Profits</p>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-container">
+                    <div class="chart-line">
+                        <svg viewBox="0 0 600 300" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0.6" />
+                                    <stop offset="50%" style="stop-color:#00d4ff;stop-opacity:0.8" />
+                                    <stop offset="100%" style="stop-color:#00ff88;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="fillGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0.2" />
+                                    <stop offset="100%" style="stop-color:#00ff88;stop-opacity:0" />
+                                </linearGradient>
+                            </defs>
+                            <!-- More volatile stock-like pattern -->
+                            <polyline 
+                                points="0,250 50,240 100,220 150,230 200,190 250,200 300,150 350,160 400,110 450,120 500,60 550,70 600,20" 
+                                fill="none" 
+                                stroke="url(#lineGradient)" 
+                                stroke-width="3"
+                                style="animation: drawLine 3s ease-in-out infinite;"
+                            />
+                            <!-- Fill under the line -->
+                            <polygon
+                                points="0,250 50,240 100,220 150,230 200,190 250,200 300,150 350,160 400,110 450,120 500,60 550,70 600,20 600,300 0,300"
+                                fill="url(#fillGradient)"
+                                opacity="0.3"
+                            />
+                            <!-- Grid lines -->
+                            <line x1="0" y1="50" x2="600" y2="50" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                            <line x1="0" y1="100" x2="600" y2="100" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                            <line x1="0" y1="150" x2="600" y2="150" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                            <line x1="0" y1="200" x2="600" y2="200" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                            <line x1="0" y1="250" x2="600" y2="250" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                            <!-- Vertical grid -->
+                            <line x1="100" y1="0" x2="100" y2="300" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                            <line x1="200" y1="0" x2="200" y2="300" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                            <line x1="300" y1="0" x2="300" y2="300" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                            <line x1="400" y1="0" x2="400" y2="300" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                            <line x1="500" y1="0" x2="500" y2="300" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Details Modal -->
+    <div id="pricingModal" class="pricing-details">
+        <div class="pricing-content">
+            <button class="close-btn" onclick="closePricingModal()">&times;</button>
+            
+            <div class="pricing-header">
+                <h2>Choose Your Path</h2>
+                <p>Start with our trading bot or level up with personal mentorship</p>
+            </div>
+            
+            <div class="pricing-grid">
+                <!-- Trading Bot Card -->
+                <div class="pricing-card">
+                    <h3>Trading Bot</h3>
+                    <div class="price">$50</div>
+                    <div class="period">/month</div>
+                    
+                    <ul>
+                        <li>30+ Trading Signals Per Month</li>
+                        <li>Real-time Push Notifications</li>
+                        <li>24/7 Market Monitoring</li>
+                        <li>Technical Analysis Alerts</li>
+                        <li>Mobile & Desktop Access</li>
+                        <li>Direct Support Access</li>
+                    </ul>
+                    
+                    <button class="cta-btn" onclick="closePricingModal(); openModal('group');">START TRADING</button>
+                </div>
+                
+                <!-- Mentorship Card -->
+                <div class="pricing-card best-value">
+                    <div class="best-value-badge">Best Value</div>
+                    <h3>Mentorship</h3>
+                    <div class="price">$150</div>
+                    <div class="period">lifetime</div>
+                    
+                    <ul>
+                        <li>Perfect for Beginners</li>
+                        <li>45-Min Personal Trading Call</li>
+                        <li>Learn Crypto Futures & Perpetuals</li>
+                        <li>Lifetime Group Chat Access</li>
+                        <li>Live Trade Discussions</li>
+                        <li>Group Chat Support</li>
+                    </ul>
+                    
+                    <button class="cta-btn" onclick="closePricingModal(); openModal('mentorship');">JOIN MENTORSHIP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals for Sign Up -->
+    <div id="mentorshipModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('mentorshipModal')">&times;</button>
+            <h2 class="modal-title">1-on-1 Mentorship</h2>
+            <p class="modal-subtitle" style="color: #6fb583; font-weight: 600; font-size: 1.2rem;">$150 - Lifetime Access</p>
+            
+            <div style="text-align: left; margin: 2rem 0; padding: 1.5rem; background: rgba(111, 181, 131, 0.05); border-radius: 10px; border: 1px solid rgba(111, 181, 131, 0.2);">
+                <h3 style="color: #6fb583; margin-bottom: 1rem; font-size: 1.1rem;">What's Included:</h3>
+                <ul style="list-style: none; padding: 0; color: #ccc;">
+                    <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                        <span style="position: absolute; left: 0; color: #6fb583;">✓</span>
+                        Lifetime access to exclusive group chat
+                    </li>
+                    <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                        <span style="position: absolute; left: 0; color: #6fb583;">✓</span>
+                        1-hour intro in-depth learning call
+                    </li>
+                    <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                        <span style="position: absolute; left: 0; color: #6fb583;">✓</span>
+                        Live trades walkthrough for hands-on learning
+                    </li>
+                    <li style="margin-bottom: 0.8rem; padding-left: 1.5rem; position: relative;">
+                        <span style="position: absolute; left: 0; color: #6fb583;">✓</span>
+                        Personalized guidance on your crypto journey
+                    </li>
+                </ul>
+            </div>
+            
+            <form action="https://formspree.io/f/xqadvnln" method="POST">
+                <div class="form-group">
+                    <label for="mentorship-name">Full Name</label>
+                    <input type="text" id="mentorship-name" name="name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="mentorship-email">Email Address</label>
+                    <input type="email" id="mentorship-email" name="email" required placeholder="john@example.com">
+                </div>
+                <input type="hidden" name="type" value="Mentorship">
+                <button type="submit" class="submit-btn submit-mentorship">Get Started - $150</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="groupModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('groupModal')">&times;</button>
+            <h2 class="modal-title">Trading Bot Waitlist</h2>
+            <p class="modal-subtitle">Join the waitlist for our automated trading bot - $50/month</p>
+            <form action="https://formspree.io/f/xvgwvaka" method="POST">
+                <div class="form-group">
+                    <label for="group-name">Full Name</label>
+                    <input type="text" id="group-name" name="name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="group-email">Email Address</label>
+                    <input type="email" id="group-email" name="email" required placeholder="john@example.com">
+                </div>
+                <input type="hidden" name="type" value="Trading Bot Waitlist">
+                <button type="submit" class="submit-btn submit-group">Join Waitlist</button>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        @keyframes drawLine {
+            0%, 100% { stroke-dasharray: 800; stroke-dashoffset: 800; }
+            50% { stroke-dasharray: 800; stroke-dashoffset: 0; }
+        }
+    </style>
+
+    <script>
+        // Money rain effect on load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                createMoneyRain();
+            }, 4500); // Start after loading animation
+        });
+
+        function createMoneyRain() {
+            const moneyCount = 20;
+            for (let i = 0; i < moneyCount; i++) {
+                setTimeout(function() {
+                    const money = document.createElement('div');
+                    money.className = 'money-rain';
+                    money.textContent = '💰';
+                    money.style.left = Math.random() * 100 + '%';
+                    money.style.animationDelay = '0s';
+                    money.style.animationDuration = (3 + Math.random() * 2) + 's';
+                    document.body.appendChild(money);
+                    
+                    // Remove after animation
+                    setTimeout(function() {
+                        money.remove();
+                    }, 5000);
+                }, i * 150); // Stagger each money bag
+            }
+        }
+
+        function openPricingModal() {
+            document.getElementById('pricingModal').classList.add('active');
+        }
+
+        function closePricingModal() {
+            document.getElementById('pricingModal').classList.remove('active');
+        }
+
+        function openModal(type) {
+            const modalId = type === 'mentorship' ? 'mentorshipModal' : 'groupModal';
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function submitForm(event, type) {
+            event.preventDefault();
+            
+            const nameInput = type === 'mentorship' ? 'mentorship-name' : 'group-name';
+            const emailInput = type === 'mentorship' ? 'mentorship-email' : 'group-email';
+            
+            const name = document.getElementById(nameInput).value;
+            const email = document.getElementById(emailInput).value;
+            
+            // Here you would normally send this data to your backend
+            console.log('Form submitted:', { name, email, type });
+            
+            // Show success message
+            alert(`Thank you, ${name}! We've received your signup for ${type === 'mentorship' ? '1-on-1 Mentorship' : 'Group Learning'}. We'll contact you at ${email} soon!`);
+            
+            // Close modal and reset form
+            closeModal(type === 'mentorship' ? 'mentorshipModal' : 'groupModal');
+            event.target.reset();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+            if (event.target.id === 'pricingModal') {
+                closePricingModal();
+            }
+        }
+    </script>
+</body>
+</html>
